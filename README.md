@@ -17,8 +17,9 @@ Quiz a risposta multipla per la festa di laurea: si apre da QR code, chiede il n
 
 Senza il passo 2 i risultati non vengono salvati in modo stabile.
 
-## Azzerare la classifica
+## Classifica segreta e pagina delle organizzatrici
 
-Imposta su Vercel la variabile d'ambiente `ADMIN_KEY` con una parola a scelta, poi:
+Finché non viene svelata, gli ospiti non vedono né punteggio né classifica né risposte giuste.
 
-    curl -X DELETE "https://IL-TUO-SITO.vercel.app/api/quiz?key=LA-TUA-PAROLA"
+1. Su Vercel: Settings → Environment Variables → aggiungi `ADMIN_KEY` con una parola segreta a scelta → Redeploy.
+2. Le organizzatrici aprono `https://quiz-dalyla.vercel.app/?admin=LA-PAROLA`: vedono la classifica in diretta, il pulsante per svelarla a tutti (o nasconderla di nuovo) e quello per azzerarla.

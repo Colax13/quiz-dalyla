@@ -108,7 +108,7 @@
       </svg>
       <p class="kicker">Laurea di Dalyla</p>
       <h1>Quanto conosci <em>Dalyla?</em></h1>
-      <p class="lead">Rispondi alle domande e scopri chi la conosce meglio. Vale una sola partita!</p>
+      <p class="lead">Rispondi alle domande e scopri chi la conosce meglio. Vale una sola partita, e la classifica si svela alla fine!</p>
       <form id="f-start">
         <label for="name">Il tuo nome</label>
         <input type="text" id="name" maxlength="24" autocomplete="given-name" placeholder="Es. Giulia" required>
@@ -131,8 +131,13 @@
     </div>
   </section>
 
-  <!-- RISULTATO + CLASSIFICA -->
+  <!-- FINE: attesa, risultato, classifica -->
   <section class="screen" id="s-end">
+    <div class="score" id="wait-box">
+      <p class="kicker" id="w-kicker"></p>
+      <h2 style="margin:6px 0 10px">Risposte inviate!</h2>
+      <p style="color:var(--muted); line-height:1.5">Punteggio e classifica sono ancora segreti: verranno svelati durante la festa. Tieni aperta questa pagina, si aggiorna da sola.</p>
+    </div>
     <div class="score" id="score-box">
       <p class="kicker" id="r-kicker"></p>
       <div class="num"><span id="r-score"></span><small id="r-total"></small></div>
@@ -146,23 +151,37 @@
     </div>
     <button class="btn ghost" id="b-home" type="button" style="display:none; margin-top:24px">Torna all'inizio</button>
   </section>
+
+  <!-- ORGANIZZATRICI -->
+  <section class="screen" id="s-admin">
+    <p class="kicker" style="margin-top:0">Area organizzatrici</p>
+    <h2 style="margin-bottom:10px" id="a-state">…</h2>
+    <p style="color:var(--muted); margin:0 0 6px; line-height:1.5" id="a-info"></p>
+    <button class="btn" id="a-toggle" type="button" disabled>…</button>
+    <p class="err" id="e-admin" role="alert"></p>
+    <div class="sec"><span id="a-count">Classifica</span><button id="a-refresh" type="button">Aggiorna</button></div>
+    <ol class="board" id="a-board"></ol>
+    <button class="btn ghost" id="a-reset" type="button" style="margin-top:28px">Azzera la classifica</button>
+  </section>
 </main>
 
 <script>
 const $ = (id) => document.getElementById(id);
-const LS = 'quiz-dalyla-v1';
+const LS = 'quiz-dalyla-v2';
 const store = {
   get() { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch { return {}; } },
   set(v) { try { localStorage.setItem(LS, JSON.stringify(v)); } catch {} },
 };
-let st = store.get();          // { id, name, answers, startedAt, result }
+let st = store.get();          // { id, name, answers, order, optOrder, startedAt, done, result, questions }
 let quiz = null, cur = 0, timer = null;
+const adminKey = new URLSearchParams(location.search).get('admin');
 
 function show(id) {
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id));
   window.scrollTo(0, 0);
   clearInterval(timer);
-  if (id === 's-end') timer = setInterval(refreshBoard, 15000);
+  if (id === 's-end') timer = setInterval(refreshEnd, 15000);
+  if (id === 's-admin') timer = setInterval(refreshAdmin, 10000);
 }
 async function api(path, opts) {
   const r = await fetch('/api/quiz' + path, opts);
@@ -170,8 +189,10 @@ async function api(path, opts) {
   if (!r.ok) throw new Error(j.error || 'Errore di connessione');
   return j;
 }
+const post = (path, body) => api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 const fmt = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2, 12));
+const shuffle = (n) => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 /* ---------- inizio ---------- */
 $('f-start').addEventListener('submit', async (e) => {
@@ -181,45 +202,44 @@ $('f-start').addEventListener('submit', async (e) => {
   $('e-start').textContent = '';
   try {
     quiz = quiz || await api('?a=questions');
-    st = { id: uid(), name, answers: [], startedAt: Date.now() };
+    // domande e opzioni in ordine casuale, diverso per ogni giocatore
+    st = { id: uid(), name, answers: [], startedAt: Date.now(),
+           order: shuffle(quiz.questions.length), optOrder: quiz.questions.map((q) => shuffle(q.options.length)) };
     store.set(st); cur = 0; renderQ(); show('s-quiz');
   } catch (err) { $('e-start').textContent = 'Non riesco a caricare il quiz. Controlla la connessione e riprova.'; }
 });
-$('go-board').addEventListener('click', () => { renderEnd(null); refreshBoard(); });
+$('go-board').addEventListener('click', () => { renderEnd(); refreshEnd(); });
 $('b-home').addEventListener('click', () => show('s-start'));
 
 /* ---------- domande ---------- */
 function renderQ() {
-  const q = quiz.questions[cur], n = quiz.questions.length;
+  const qi = st.order[cur], q = quiz.questions[qi], n = quiz.questions.length;
   $('q-count').textContent = `Domanda ${cur + 1} di ${n}`;
   $('q-name').textContent = st.name;
   $('q-bar').style.width = (cur / n) * 100 + '%';
   $('q-text').textContent = q.q;
   const box = $('q-opts'); box.textContent = '';
-  q.options.forEach((o, i) => {
+  st.optOrder[qi].forEach((oi, pos) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'opt' + (st.answers[cur] === i ? ' sel' : '');
-    b.setAttribute('aria-pressed', st.answers[cur] === i);
-    const k = document.createElement('b'); k.textContent = 'ABCD'[i];
-    const t = document.createElement('span'); t.textContent = o;
+    b.type = 'button'; b.className = 'opt' + (st.answers[qi] === oi ? ' sel' : '');
+    b.setAttribute('aria-pressed', st.answers[qi] === oi);
+    const k = document.createElement('b'); k.textContent = 'ABCD'[pos];
+    const t = document.createElement('span'); t.textContent = q.options[oi];
     b.append(k, t);
-    b.addEventListener('click', () => { st.answers[cur] = i; store.set(st); renderQ(); });
+    b.addEventListener('click', () => { st.answers[qi] = oi; store.set(st); renderQ(); });
     box.append(b);
   });
-  $('q-next').disabled = st.answers[cur] == null;
+  $('q-next').disabled = st.answers[qi] == null;
   $('q-next').textContent = cur === n - 1 ? 'Invia le risposte' : 'Avanti';
 }
 $('q-next').addEventListener('click', async () => {
   if (cur < quiz.questions.length - 1) { cur++; renderQ(); $('q-text').focus(); window.scrollTo(0, 0); return; }
   const btn = $('q-next'); btn.disabled = true; btn.textContent = 'Invio…'; $('e-quiz').textContent = '';
   try {
-    const res = await api('', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: st.id, name: st.name, answers: st.answers, time: Math.round((Date.now() - st.startedAt) / 1000) }),
-    });
-    st.result = { score: res.score, total: res.total, time: res.time, correct: res.correct };
-    st.questions = quiz.questions; store.set(st);
-    renderEnd(res.board);
+    const res = await post('', { id: st.id, name: st.name, answers: st.answers, time: Math.round((Date.now() - st.startedAt) / 1000) });
+    st.done = true; st.questions = quiz.questions;
+    if (!res.hidden) st.result = res;
+    store.set(st); renderEnd(); refreshEnd();
   } catch (err) {
     $('e-quiz').textContent = 'Invio non riuscito. Controlla la connessione e riprova.';
     btn.disabled = false; btn.textContent = 'Invia le risposte';
@@ -227,11 +247,13 @@ $('q-next').addEventListener('click', async () => {
 });
 
 /* ---------- fine ---------- */
-function renderEnd(board) {
+function renderEnd() {
   const r = st.result;
+  $('wait-box').style.display = st.done && !r ? '' : 'none';
   $('score-box').style.display = r ? '' : 'none';
   $('review-wrap').style.display = r ? '' : 'none';
-  $('b-home').style.display = r ? 'none' : '';
+  $('b-home').style.display = st.done ? 'none' : '';
+  $('w-kicker').textContent = st.name || '';
   if (r) {
     const pct = r.total ? r.score / r.total : 0;
     $('r-kicker').textContent = st.name;
@@ -240,10 +262,11 @@ function renderEnd(board) {
     $('r-msg').textContent = pct === 1 ? 'Punteggio pieno: la conosci a memoria!' : pct >= .75 ? 'Bravissimo/a, la conosci davvero bene!'
       : pct >= .5 ? 'Niente male, ma si può fare di meglio.' : 'Mmh… siete sicuri di essere amici?';
     const rv = $('review'); rv.textContent = '';
-    (st.questions || []).forEach((q, i) => {
-      const c = r.correct[i], a = st.answers[i];
+    (st.order || []).forEach((qi, n) => {
+      const q = (st.questions || [])[qi]; if (!q) return;
+      const c = r.correct[qi], a = st.answers[qi];
       const d = document.createElement('div'); d.className = 'rv';
-      const t = document.createElement('div'); t.className = 'q'; t.textContent = (i + 1) + '. ' + q.q;
+      const t = document.createElement('div'); t.className = 'q'; t.textContent = (n + 1) + '. ' + q.q;
       const m = document.createElement('div');
       if (c == null) m.textContent = 'Hai risposto: ' + q.options[a];
       else if (a === c) { m.className = 'ok'; m.textContent = '✓ ' + q.options[a]; }
@@ -251,34 +274,77 @@ function renderEnd(board) {
       d.append(t, m); rv.append(d);
     });
   }
-  if (board) drawBoard(board, r ? r.total : null);
+  if (!$('board').children.length) note($('board'), 'Carico…');
   show('s-end');
 }
-function drawBoard(board, total) {
-  const ol = $('board'); ol.textContent = '';
-  if (!board.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'Ancora nessuno ha finito il quiz.'; ol.append(li); return; }
+function note(ol, text) { ol.textContent = ''; const li = document.createElement('li'); li.className = 'empty'; li.textContent = text; ol.append(li); }
+function drawBoard(ol, board, total, mark) {
+  if (!board.length) return note(ol, 'Ancora nessuno ha finito il quiz.');
+  ol.textContent = '';
   let mine = false;
   board.forEach((p, i) => {
     const li = document.createElement('li');
-    const isMe = !mine && st.result && p.name === st.name && p.score === st.result.score && p.time === st.result.time;
+    const isMe = mark && !mine && st.result && p.name === st.name && p.score === st.result.score && p.time === st.result.time;
     if (isMe) { mine = true; li.className = 'me'; }
     const pos = document.createElement('span'); pos.className = 'pos'; pos.textContent = ['🥇', '🥈', '🥉'][i] || i + 1;
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = p.name;
     const tm = document.createElement('span'); tm.className = 'tm'; tm.textContent = fmt(p.time);
-    const pt = document.createElement('span'); pt.className = 'pt'; pt.textContent = p.score + (total != null ? '/' + total : ' pt');
+    const pt = document.createElement('span'); pt.className = 'pt'; pt.textContent = p.score + '/' + total;
     li.append(pos, nm, tm, pt); ol.append(li);
   });
 }
-async function refreshBoard() {
-  try { const b = await api('?a=board'); drawBoard(b.board, b.total); } catch {}
+async function refreshEnd() {
+  try {
+    const b = await api('?a=board');
+    if (b.hidden) return note($('board'), '🤫 La classifica è ancora segreta.');
+    if (st.done && !st.result) {               // appena svelata: recupera il proprio punteggio
+      const me = await api('?a=me&id=' + encodeURIComponent(st.id));
+      if (!me.hidden) { st.result = me; store.set(st); renderEnd(); }
+    }
+    drawBoard($('board'), b.board, b.total, true);
+  } catch {}
 }
-$('b-refresh').addEventListener('click', refreshBoard);
+$('b-refresh').addEventListener('click', refreshEnd);
+
+/* ---------- organizzatrici ---------- */
+let pub = false, resetArmed = false;
+async function refreshAdmin() {
+  try {
+    const b = await api('?a=board&key=' + encodeURIComponent(adminKey));
+    pub = b.public;
+    $('a-state').textContent = pub ? 'La classifica è pubblica' : 'La classifica è segreta';
+    $('a-info').textContent = pub ? 'Tutti vedono punteggio, risposte giuste e classifica.' : 'La vedete solo voi da questa pagina. Gli ospiti vedono “risposte inviate”.';
+    $('a-toggle').textContent = pub ? 'Nascondi di nuovo' : 'Svela la classifica a tutti';
+    $('a-toggle').disabled = false;
+    $('a-count').textContent = 'Classifica · giocatori: ' + b.board.length;
+    $('e-admin').textContent = b.stored ? '' : 'Attenzione: database non collegato, i risultati non restano salvati.';
+    drawBoard($('a-board'), b.board, b.total, false);
+  } catch (err) { $('a-state').textContent = 'Accesso negato'; $('e-admin').textContent = err.message; }
+}
+$('a-toggle').addEventListener('click', async () => {
+  $('a-toggle').disabled = true;
+  try { await post('?a=public', { key: adminKey, value: !pub }); } catch (err) { $('e-admin').textContent = err.message; }
+  refreshAdmin();
+});
+$('a-refresh').addEventListener('click', refreshAdmin);
+$('a-reset').addEventListener('click', async () => {
+  const b = $('a-reset');
+  if (!resetArmed) { resetArmed = true; b.textContent = 'Sicura? Tocca di nuovo per cancellare tutto'; setTimeout(() => { resetArmed = false; b.textContent = 'Azzera la classifica'; }, 5000); return; }
+  resetArmed = false; b.textContent = 'Azzera la classifica';
+  try { await api('?key=' + encodeURIComponent(adminKey), { method: 'DELETE' }); } catch (err) { $('e-admin').textContent = err.message; }
+  refreshAdmin();
+});
 
 /* ---------- avvio ---------- */
 (async function boot() {
-  if (st.result) { renderEnd(null); refreshBoard(); return; }       // ha già giocato
-  if (st.id && st.name && st.startedAt) {                             // partita a metà: riprendi
-    try { quiz = await api('?a=questions'); cur = Math.min(st.answers.filter((a) => a != null).length, quiz.questions.length - 1); renderQ(); show('s-quiz'); return; } catch {}
+  if (adminKey) { show('s-admin'); refreshAdmin(); return; }
+  if (st.done) { renderEnd(); refreshEnd(); return; }                // ha già giocato
+  if (st.id && st.name && st.order) {                                 // partita a metà: riprendi
+    try {
+      quiz = await api('?a=questions');
+      const i = st.order.findIndex((qi) => st.answers[qi] == null);
+      cur = i < 0 ? st.order.length - 1 : i; renderQ(); show('s-quiz'); return;
+    } catch {}
   }
   show('s-start');
 })();
