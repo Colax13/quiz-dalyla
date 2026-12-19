@@ -7,10 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --paper: #fbf5ec; --card: #fffdf9; --ink: #2a1d1a; --muted: #7d6a62;
-    --red: #a3162d; --red-dark: #7c0f21; --laurel: #3f6b3a; --gold: #c79a3b;
-    --line: #e8dccb; --ok: #2f7a3d; --ko: #b3261e;
+  :root { /* palette presa dal logo: avorio, pesca, rosa, oro, salvia */
+    --paper: #fef8f1; --card: #fffdfa; --ink: #3b2a26; --muted: #8a6f63;
+    --red: #b84a63; --red-dark: #9c3b52; --rose: #c9566f; --laurel: #c9983f; --gold: #c9983f;
+    --line: #f3dfcb; --tint: #fdebe6; --ok: #5d7a30; --ko: #b3261e;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
@@ -20,7 +20,7 @@
     min-height: 100dvh; display: flex; justify-content: center;
     -webkit-tap-highlight-color: transparent;
   }
-  main { width: 100%; max-width: 480px; padding: 28px 20px 40px; display: flex; flex-direction: column; }
+  main { width: 100%; max-width: 480px; padding: 28px 20px 40px; display: flex; flex-direction: column; position: relative; }
   h1, h2, .display { font-family: "Fraunces", Georgia, serif; text-wrap: balance; }
   .screen { display: none; flex-direction: column; flex: 1; }
   .screen.on { display: flex; animation: in .35s ease both; }
@@ -29,10 +29,15 @@
 
   /* inizio */
   .hero { text-align: center; margin: auto 0; padding: 24px 0; }
-  .laurel { width: 132px; height: auto; color: var(--laurel); }
-  .kicker { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--red); font-weight: 700; margin: 18px 0 8px; }
+  .crest { display: flex; align-items: center; justify-content: center; }
+  .crest img { width: min(196px, 52vw); height: auto; display: block; margin: 0 10px; }
+  .crest svg { width: min(56px, 15vw); height: auto; flex: none; margin-top: 16px; color: var(--laurel); }
+  .crest svg.r { transform: scaleX(-1); }
+  .org { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--gold); color: #a87a2c; background: none; display: grid; place-items: center; cursor: pointer; z-index: 2; }
+  .org[hidden] { display: none; } .org svg { width: 22px; height: 22px; }
+  .kicker { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--rose); font-weight: 700; margin: 12px 0 8px; }
   h1 { font-size: 40px; line-height: 1.05; margin: 0 0 12px; font-weight: 700; }
-  h1 em { color: var(--red); font-weight: 500; }
+  h1 em { color: var(--rose); font-weight: 500; }
   .lead { color: var(--muted); font-size: 16px; line-height: 1.5; margin: 0 auto 28px; max-width: 30ch; }
   label { display: block; text-align: left; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
   input[type=text] {
@@ -66,7 +71,7 @@
     padding: 16px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer;
   }
   .opt b { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; background: var(--paper); border: 1.5px solid var(--line); }
-  .opt.sel { border-color: var(--red); background: #fbeaec; }
+  .opt.sel { border-color: var(--red); background: var(--tint); }
   .opt.sel b { background: var(--red); border-color: var(--red); color: #fff; }
 
   /* risultato */
@@ -79,7 +84,7 @@
   ol.board { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; overflow: hidden; }
   ol.board li { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-top: 1px solid var(--line); font-size: 16px; }
   ol.board li:first-child { border-top: 0; }
-  ol.board li.me { background: #fbeaec; font-weight: 700; }
+  ol.board li.me { background: var(--tint); font-weight: 700; }
   ol.board .pos { flex: none; width: 28px; text-align: center; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
   ol.board li:nth-child(-n+3) .pos { font-size: 20px; }
   ol.board .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -94,26 +99,18 @@
 </head>
 <body>
 <main>
+  <button class="org" id="go-admin" type="button" aria-label="Area organizzatrici" title="Area organizzatrici" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.700 2 7.500 6"/></svg></button>
   <!-- INIZIO -->
   <section class="screen" id="s-start">
     <div class="hero">
-      <svg class="laurel" viewBox="0 0 200 150" fill="currentColor" aria-hidden="true">
-        <g id="branch">
-          <path d="M92 138c-34-6-62-34-66-72" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-          <ellipse cx="22" cy="52" rx="8" ry="18" transform="rotate(-8 22 52)"/>
-          <ellipse cx="18" cy="84" rx="8" ry="18" transform="rotate(-48 18 84)"/>
-          <ellipse cx="42" cy="68" rx="7" ry="16" transform="rotate(38 42 68)"/>
-          <ellipse cx="32" cy="110" rx="8" ry="18" transform="rotate(-66 32 110)"/>
-          <ellipse cx="58" cy="96" rx="7" ry="16" transform="rotate(24 58 96)"/>
-          <ellipse cx="58" cy="130" rx="8" ry="17" transform="rotate(-82 58 130)"/>
-          <ellipse cx="80" cy="116" rx="7" ry="15" transform="rotate(8 80 116)"/>
-          <ellipse cx="30" cy="26" rx="7" ry="15" transform="rotate(20 30 26)"/>
-        </g>
-        <use href="#branch" transform="translate(200 0) scale(-1 1)"/>
-      </svg>
+      <div class="crest">
+        <svg viewBox="0 0 100 150" fill="currentColor" aria-hidden="true"><path d="M92 138c-34-6-62-34-66-72" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/> <ellipse cx="22" cy="52" rx="8" ry="18" transform="rotate(-8 22 52)"/> <ellipse cx="18" cy="84" rx="8" ry="18" transform="rotate(-48 18 84)"/> <ellipse cx="42" cy="68" rx="7" ry="16" transform="rotate(38 42 68)"/> <ellipse cx="32" cy="110" rx="8" ry="18" transform="rotate(-66 32 110)"/> <ellipse cx="58" cy="96" rx="7" ry="16" transform="rotate(24 58 96)"/> <ellipse cx="58" cy="130" rx="8" ry="17" transform="rotate(-82 58 130)"/> <ellipse cx="80" cy="116" rx="7" ry="15" transform="rotate(8 80 116)"/> <ellipse cx="30" cy="26" rx="7" ry="15" transform="rotate(20 30 26)"/></svg>
+        <img src="logo.webp" width="1000" height="699" alt="Gossip Girl — You know you love me">
+        <svg class="r" viewBox="0 0 100 150" fill="currentColor" aria-hidden="true"><path d="M92 138c-34-6-62-34-66-72" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/> <ellipse cx="22" cy="52" rx="8" ry="18" transform="rotate(-8 22 52)"/> <ellipse cx="18" cy="84" rx="8" ry="18" transform="rotate(-48 18 84)"/> <ellipse cx="42" cy="68" rx="7" ry="16" transform="rotate(38 42 68)"/> <ellipse cx="32" cy="110" rx="8" ry="18" transform="rotate(-66 32 110)"/> <ellipse cx="58" cy="96" rx="7" ry="16" transform="rotate(24 58 96)"/> <ellipse cx="58" cy="130" rx="8" ry="17" transform="rotate(-82 58 130)"/> <ellipse cx="80" cy="116" rx="7" ry="15" transform="rotate(8 80 116)"/> <ellipse cx="30" cy="26" rx="7" ry="15" transform="rotate(20 30 26)"/></svg>
+      </div>
       <p class="kicker">Laurea di Dalyla</p>
       <h1>Quanto conosci <em>Queen&nbsp;D?</em></h1>
-      <p class="lead">Rispondi alle domande e scopri chi la conosce meglio. Vale una sola partita, e la classifica si svela alla fine!</p>
+      <p class="lead">Rispondi alle domande e scopri chi la conosce meglio. Non farti aiutare e non aiutare nessuno: alla fine c’è la classifica! Vale una sola partita.</p>
       <form id="f-start">
         <label for="name">Il tuo nome</label>
         <input type="text" id="name" maxlength="24" autocomplete="given-name" placeholder="Es. Giulia" required>
@@ -121,7 +118,6 @@
       </form>
       <button class="btn ghost" id="go-board" type="button">Guarda la classifica</button>
       <p class="err" id="e-start" role="alert"></p>
-      <button class="link" id="go-admin" type="button">Area organizzatrici</button>
     </div>
   </section>
 
@@ -172,7 +168,6 @@
       <div class="review" id="review"></div>
     </div>
     <button class="btn ghost" id="b-home" type="button" style="display:none; margin-top:24px">Torna all'inizio</button>
-    <button class="link" id="go-admin2" type="button">Area organizzatrici</button>
   </section>
 
   <!-- ORGANIZZATRICI -->
@@ -231,6 +226,7 @@ addEventListener('popstate', () => {
 });
 function show(id) {
   screen = id;
+  $('go-admin').hidden = !(id === 's-start' || id === 's-end');
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id));
   window.scrollTo(0, 0);
   clearInterval(timer);
@@ -385,7 +381,6 @@ async function openAdmin() {
   $('e-login').textContent = ''; $('akey').value = ''; show('s-login');
 }
 $('go-admin').addEventListener('click', openAdmin);
-$('go-admin2').addEventListener('click', openAdmin);
 $('login-back').addEventListener('click', home);
 $('a-exit').addEventListener('click', home);
 $('f-login').addEventListener('submit', async (e) => {
