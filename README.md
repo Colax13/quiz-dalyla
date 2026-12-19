@@ -1,4 +1,4 @@
-# Quiz "Quanto conosci Dalyla?"
+# Quiz "Quanto conosci Queen D?"
 
 Quiz a risposta multipla per la festa di laurea: si apre da QR code, chiede il nome, fa le domande e alla fine mostra la classifica.
 
