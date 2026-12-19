@@ -24,7 +24,7 @@
     { "q": "Durante una gita delle medie, che imprevisto subì Dalyla?", "options": ["Non si ritrovava la sua valigia", "Le cadde il telefono nel water", "Si ribaltò con la canoa", "Ha avuto la diarrea per qualche giorno"], "correct": 1 },
     { "q": "Festività che più adora:", "options": ["Capodanno", "Ferragosto", "Pasqua", "Natale"], "correct": 3 },
     { "q": "Se avesse a disposizione 2000€, cosa si comprerebbe?", "options": ["Volo per le Maldive", "Una borsa di lusso", "Li metterebbe da parte senza spenderli", "Li userebbe tutti per uno shopping sfrenato"], "correct": 1 },
-    { "q": "Per i più attenti alla salute di Dalyla… a Ibiza questa estate cosa stava per perdere?", "options": ["L'aereo", "Il telefono", "Il portafoglio", "La vista"], "correct": 3 },
+    { "q": "Per i più attenti… a Ibiza questa estate cosa stava per perdere?", "options": ["L'aereo", "Il telefono", "Il portafoglio", "La vista"], "correct": 3 },
     { "q": "Il suo gusto preferito della Puff?", "options": ["Kiwi", "Banana e fragola", "Cocomero", "Pesca"], "correct": 2 }
   ]
 }
