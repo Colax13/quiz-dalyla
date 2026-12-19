@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quanto conosci Dalyla?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #fbf5ec; --card: #fffdf9; --ink: #2a1d1a; --muted: #7d6a62;
+    --red: #a3162d; --red-dark: #7c0f21; --laurel: #3f6b3a; --gold: #c79a3b;
+    --line: #e8dccb; --ok: #2f7a3d; --ko: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--paper); color: var(--ink);
+    min-height: 100dvh; display: flex; justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  main { width: 100%; max-width: 480px; padding: 28px 20px 40px; display: flex; flex-direction: column; }
+  h1, h2, .display { font-family: "Fraunces", Georgia, serif; text-wrap: balance; }
+  .screen { display: none; flex-direction: column; flex: 1; }
+  .screen.on { display: flex; animation: in .35s ease both; }
+  @keyframes in { from { opacity: 0; transform: translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) { .screen.on { animation: none; } }
+
+  /* inizio */
+  .hero { text-align: center; margin: auto 0; padding: 24px 0; }
+  .laurel { width: 132px; height: auto; color: var(--laurel); }
+  .kicker { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--red); font-weight: 700; margin: 18px 0 8px; }
+  h1 { font-size: 40px; line-height: 1.05; margin: 0 0 12px; font-weight: 700; }
+  h1 em { color: var(--red); font-weight: 500; }
+  .lead { color: var(--muted); font-size: 16px; line-height: 1.5; margin: 0 auto 28px; max-width: 30ch; }
+  label { display: block; text-align: left; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  input[type=text] {
+    width: 100%; font: inherit; font-size: 18px; padding: 15px 16px; border-radius: 14px;
+    border: 1.5px solid var(--line); background: var(--card); color: var(--ink);
+  }
+  input[type=text]:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .btn {
+    width: 100%; font: inherit; font-size: 17px; font-weight: 700; padding: 16px; margin-top: 14px;
+    border: 0; border-radius: 14px; background: var(--red); color: #fff; cursor: pointer;
+  }
+  .btn:active { background: var(--red-dark); }
+  .btn:disabled { opacity: .45; }
+  .btn.ghost { background: transparent; color: var(--red); border: 1.5px solid var(--red); }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 14px; text-align: center; }
+  .err { color: var(--ko); font-size: 14px; min-height: 20px; margin-top: 10px; text-align: center; }
+
+  /* domande */
+  .top { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .bar { height: 6px; border-radius: 6px; background: var(--line); margin: 10px 0 30px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--red); border-radius: 6px; transition: width .3s ease; }
+  h2 { font-size: 28px; line-height: 1.15; margin: 0 0 24px; font-weight: 700; }
+  .opts { display: grid; gap: 12px; }
+  .opt {
+    display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; font: inherit; font-size: 17px;
+    padding: 16px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer;
+  }
+  .opt b { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; background: var(--paper); border: 1.5px solid var(--line); }
+  .opt.sel { border-color: var(--red); background: #fbeaec; }
+  .opt.sel b { background: var(--red); border-color: var(--red); color: #fff; }
+
+  /* risultato */
+  .score { text-align: center; padding: 8px 0 4px; }
+  .score .num { font-family: "Fraunces", Georgia, serif; font-size: 76px; line-height: 1; color: var(--red); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .score .num small { font-size: 30px; color: var(--muted); font-weight: 500; }
+  .score p { margin: 10px 0 0; font-size: 17px; }
+  .sec { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin: 30px 0 12px; display: flex; justify-content: space-between; align-items: center; }
+  .sec button { font: inherit; letter-spacing: 0; text-transform: none; font-size: 14px; color: var(--red); background: none; border: 0; padding: 4px; font-weight: 600; cursor: pointer; }
+  ol.board { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; overflow: hidden; }
+  ol.board li { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-top: 1px solid var(--line); font-size: 16px; }
+  ol.board li:first-child { border-top: 0; }
+  ol.board li.me { background: #fbeaec; font-weight: 700; }
+  ol.board .pos { flex: none; width: 28px; text-align: center; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+  ol.board li:nth-child(-n+3) .pos { font-size: 20px; }
+  ol.board .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  ol.board .tm { color: var(--muted); font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; }
+  ol.board .pt { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .empty { padding: 20px; text-align: center; color: var(--muted); }
+  .review { display: grid; gap: 10px; }
+  .rv { background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 13px 14px; font-size: 15px; line-height: 1.45; }
+  .rv .q { font-weight: 700; margin-bottom: 4px; }
+  .rv .ok { color: var(--ok); } .rv .ko { color: var(--ko); }
+</style>
+</head>
+<body>
+<main>
+  <!-- INIZIO -->
+  <section class="screen" id="s-start">
+    <div class="hero">
+      <svg class="laurel" viewBox="0 0 200 150" fill="currentColor" aria-hidden="true">
+        <g id="branch">
+          <path d="M92 138c-34-6-62-34-66-72" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="22" cy="52" rx="8" ry="18" transform="rotate(-8 22 52)"/>
+          <ellipse cx="18" cy="84" rx="8" ry="18" transform="rotate(-48 18 84)"/>
+          <ellipse cx="42" cy="68" rx="7" ry="16" transform="rotate(38 42 68)"/>
+          <ellipse cx="32" cy="110" rx="8" ry="18" transform="rotate(-66 32 110)"/>
+          <ellipse cx="58" cy="96" rx="7" ry="16" transform="rotate(24 58 96)"/>
+          <ellipse cx="58" cy="130" rx="8" ry="17" transform="rotate(-82 58 130)"/>
+          <ellipse cx="80" cy="116" rx="7" ry="15" transform="rotate(8 80 116)"/>
+          <ellipse cx="30" cy="26" rx="7" ry="15" transform="rotate(20 30 26)"/>
+        </g>
+        <use href="#branch" transform="translate(200 0) scale(-1 1)"/>
+      </svg>
+      <p class="kicker">Laurea di Dalyla</p>
+      <h1>Quanto conosci <em>Dalyla?</em></h1>
+      <p class="lead">Rispondi alle domande e scopri chi la conosce meglio. Vale una sola partita!</p>
+      <form id="f-start">
+        <label for="name">Il tuo nome</label>
+        <input type="text" id="name" maxlength="24" autocomplete="given-name" placeholder="Es. Giulia" required>
+        <button class="btn" type="submit">Inizia il quiz</button>
+      </form>
+      <button class="btn ghost" id="go-board" type="button">Guarda la classifica</button>
+      <p class="err" id="e-start" role="alert"></p>
+    </div>
+  </section>
+
+  <!-- DOMANDE -->
+  <section class="screen" id="s-quiz">
+    <div class="top"><span id="q-count"></span><span id="q-name"></span></div>
+    <div class="bar"><i id="q-bar"></i></div>
+    <h2 id="q-text" tabindex="-1"></h2>
+    <div class="opts" id="q-opts"></div>
+    <div style="margin-top:auto; padding-top:24px">
+      <button class="btn" id="q-next" disabled>Avanti</button>
+      <p class="err" id="e-quiz" role="alert"></p>
+    </div>
+  </section>
+
+  <!-- RISULTATO + CLASSIFICA -->
+  <section class="screen" id="s-end">
+    <div class="score" id="score-box">
+      <p class="kicker" id="r-kicker"></p>
+      <div class="num"><span id="r-score"></span><small id="r-total"></small></div>
+      <p class="display" id="r-msg"></p>
+    </div>
+    <div class="sec"><span>Classifica</span><button id="b-refresh" type="button">Aggiorna</button></div>
+    <ol class="board" id="board"></ol>
+    <div id="review-wrap">
+      <div class="sec"><span>Le tue risposte</span></div>
+      <div class="review" id="review"></div>
+    </div>
+    <button class="btn ghost" id="b-home" type="button" style="display:none; margin-top:24px">Torna all'inizio</button>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const LS = 'quiz-dalyla-v1';
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch { return {}; } },
+  set(v) { try { localStorage.setItem(LS, JSON.stringify(v)); } catch {} },
+};
+let st = store.get();          // { id, name, answers, startedAt, result }
+let quiz = null, cur = 0, timer = null;
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id));
+  window.scrollTo(0, 0);
+  clearInterval(timer);
+  if (id === 's-end') timer = setInterval(refreshBoard, 15000);
+}
+async function api(path, opts) {
+  const r = await fetch('/api/quiz' + path, opts);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Errore di connessione');
+  return j;
+}
+const fmt = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2, 12));
+
+/* ---------- inizio ---------- */
+$('f-start').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = $('name').value.trim();
+  if (!name) return;
+  $('e-start').textContent = '';
+  try {
+    quiz = quiz || await api('?a=questions');
+    st = { id: uid(), name, answers: [], startedAt: Date.now() };
+    store.set(st); cur = 0; renderQ(); show('s-quiz');
+  } catch (err) { $('e-start').textContent = 'Non riesco a caricare il quiz. Controlla la connessione e riprova.'; }
+});
+$('go-board').addEventListener('click', () => { renderEnd(null); refreshBoard(); });
+$('b-home').addEventListener('click', () => show('s-start'));
+
+/* ---------- domande ---------- */
+function renderQ() {
+  const q = quiz.questions[cur], n = quiz.questions.length;
+  $('q-count').textContent = `Domanda ${cur + 1} di ${n}`;
+  $('q-name').textContent = st.name;
+  $('q-bar').style.width = (cur / n) * 100 + '%';
+  $('q-text').textContent = q.q;
+  const box = $('q-opts'); box.textContent = '';
+  q.options.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'opt' + (st.answers[cur] === i ? ' sel' : '');
+    b.setAttribute('aria-pressed', st.answers[cur] === i);
+    const k = document.createElement('b'); k.textContent = 'ABCD'[i];
+    const t = document.createElement('span'); t.textContent = o;
+    b.append(k, t);
+    b.addEventListener('click', () => { st.answers[cur] = i; store.set(st); renderQ(); });
+    box.append(b);
+  });
+  $('q-next').disabled = st.answers[cur] == null;
+  $('q-next').textContent = cur === n - 1 ? 'Invia le risposte' : 'Avanti';
+}
+$('q-next').addEventListener('click', async () => {
+  if (cur < quiz.questions.length - 1) { cur++; renderQ(); $('q-text').focus(); window.scrollTo(0, 0); return; }
+  const btn = $('q-next'); btn.disabled = true; btn.textContent = 'Invio…'; $('e-quiz').textContent = '';
+  try {
+    const res = await api('', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: st.id, name: st.name, answers: st.answers, time: Math.round((Date.now() - st.startedAt) / 1000) }),
+    });
+    st.result = { score: res.score, total: res.total, time: res.time, correct: res.correct };
+    st.questions = quiz.questions; store.set(st);
+    renderEnd(res.board);
+  } catch (err) {
+    $('e-quiz').textContent = 'Invio non riuscito. Controlla la connessione e riprova.';
+    btn.disabled = false; btn.textContent = 'Invia le risposte';
+  }
+});
+
+/* ---------- fine ---------- */
+function renderEnd(board) {
+  const r = st.result;
+  $('score-box').style.display = r ? '' : 'none';
+  $('review-wrap').style.display = r ? '' : 'none';
+  $('b-home').style.display = r ? 'none' : '';
+  if (r) {
+    const pct = r.total ? r.score / r.total : 0;
+    $('r-kicker').textContent = st.name;
+    $('r-score').textContent = r.score;
+    $('r-total').textContent = '/' + r.total;
+    $('r-msg').textContent = pct === 1 ? 'Punteggio pieno: la conosci a memoria!' : pct >= .75 ? 'Bravissimo/a, la conosci davvero bene!'
+      : pct >= .5 ? 'Niente male, ma si può fare di meglio.' : 'Mmh… siete sicuri di essere amici?';
+    const rv = $('review'); rv.textContent = '';
+    (st.questions || []).forEach((q, i) => {
+      const c = r.correct[i], a = st.answers[i];
+      const d = document.createElement('div'); d.className = 'rv';
+      const t = document.createElement('div'); t.className = 'q'; t.textContent = (i + 1) + '. ' + q.q;
+      const m = document.createElement('div');
+      if (c == null) m.textContent = 'Hai risposto: ' + q.options[a];
+      else if (a === c) { m.className = 'ok'; m.textContent = '✓ ' + q.options[a]; }
+      else { m.className = 'ko'; m.textContent = '✗ ' + q.options[a] + ' — giusta: ' + q.options[c]; }
+      d.append(t, m); rv.append(d);
+    });
+  }
+  if (board) drawBoard(board, r ? r.total : null);
+  show('s-end');
+}
+function drawBoard(board, total) {
+  const ol = $('board'); ol.textContent = '';
+  if (!board.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'Ancora nessuno ha finito il quiz.'; ol.append(li); return; }
+  let mine = false;
+  board.forEach((p, i) => {
+    const li = document.createElement('li');
+    const isMe = !mine && st.result && p.name === st.name && p.score === st.result.score && p.time === st.result.time;
+    if (isMe) { mine = true; li.className = 'me'; }
+    const pos = document.createElement('span'); pos.className = 'pos'; pos.textContent = ['🥇', '🥈', '🥉'][i] || i + 1;
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = p.name;
+    const tm = document.createElement('span'); tm.className = 'tm'; tm.textContent = fmt(p.time);
+    const pt = document.createElement('span'); pt.className = 'pt'; pt.textContent = p.score + (total != null ? '/' + total : ' pt');
+    li.append(pos, nm, tm, pt); ol.append(li);
+  });
+}
+async function refreshBoard() {
+  try { const b = await api('?a=board'); drawBoard(b.board, b.total); } catch {}
+}
+$('b-refresh').addEventListener('click', refreshBoard);
+
+/* ---------- avvio ---------- */
+(async function boot() {
+  if (st.result) { renderEnd(null); refreshBoard(); return; }       // ha già giocato
+  if (st.id && st.name && st.startedAt) {                             // partita a metà: riprendi
+    try { quiz = await api('?a=questions'); cur = Math.min(st.answers.filter((a) => a != null).length, quiz.questions.length - 1); renderQ(); show('s-quiz'); return; } catch {}
+  }
+  show('s-start');
+})();
+</script>
+</body>
+</html>

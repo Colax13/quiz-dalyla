@@ -1,0 +1,18 @@
+{
+  "title": "Quanto conosci Dalyla?",
+  "questions": [
+    { "q": "Quando è nata?", "options": ["6 ottobre", "8 novembre", "7 ottobre", "5 ottobre"], "correct": null },
+    { "q": "Quale piatto cucina più spesso a casa sua?", "options": ["Pasta al ragù", "Sofficini", "Cotolette e patatine", "Pasta al tonno"], "correct": null },
+    { "q": "Qual è la sua serie tv preferita? (facile questa)", "options": ["Pretty Little Liars", "Gossip Girl", "The Vampire Diaries", "Il Paradiso delle Signore"], "correct": null },
+    { "q": "Quale cantante italiana non ascolta volentieri?", "options": ["Emma Marrone", "Annalisa", "Alessandra Amoroso", "Elodie"], "correct": null },
+    { "q": "Con quale voto è uscita alle superiori?", "options": ["73", "62", "75", "64"], "correct": null },
+    { "q": "Quale materia ha odiato di più in Università?", "options": ["Storia della moda", "Storia dell'arte"], "correct": null },
+    { "q": "Dove dovrà trasferirsi a marzo per il master?", "options": ["Roma", "Torino", "Milano", "Bologna"], "correct": null },
+    { "q": "Quali sport ha praticato Dalyla?", "options": ["Pallavolo", "Danza", "Pallavolo e danza", "Danza e nuoto"], "correct": null },
+    { "q": "Chi è stato il primo fidanzato di Dalyla?", "options": ["Alessandro Maini", "Matteo Rossi", "Marco Perella", "Niccolò"], "correct": null },
+    { "q": "Qual è il suo colore preferito?", "options": ["Viola", "Rosa", "Giallo", "Verde"], "correct": null },
+    { "q": "Qual è la meta dove Dalyla andrebbe sempre?", "options": ["Parigi", "Londra", "Ibiza", "Barcellona"], "correct": null },
+    { "q": "Di che razza è la sua cagnolina Trilly?", "options": ["Bassotto", "Barboncino toy", "Maltese", "Jack Russell"], "correct": null },
+    { "q": "A cosa è intollerante Dalyla?", "options": ["A niente", "Lattosio", "Glutine"], "correct": null }
+  ]
+}
