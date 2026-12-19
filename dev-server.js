@@ -15,6 +15,7 @@ http.createServer((req, res) => {
     });
     return;
   }
+  if (u.pathname === '/logo.webp') { res.setHeader('Content-Type', 'image/webp'); return res.end(fs.readFileSync(path.join(__dirname, 'logo.webp'))); }
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.end(fs.readFileSync(path.join(__dirname, 'index.html')));
 }).listen(3000, () => console.log('http://localhost:3000'));

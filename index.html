@@ -29,7 +29,10 @@
 
   /* inizio */
   .hero { text-align: center; margin: auto 0; padding: 24px 0; }
-  .laurel { width: 132px; height: auto; color: var(--laurel); }
+  .crest { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .crest img { width: min(140px, 38vw); height: auto; display: block; border-radius: 50%; border: 1.5px solid var(--gold); box-shadow: 0 4px 14px rgba(120, 80, 30, .14); }
+  .crest svg { width: min(76px, 20vw); height: auto; flex: none; color: var(--laurel); margin-top: 18px; }
+  .crest svg.r { transform: scaleX(-1); }
   .org { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--gold); color: #a87a2c; background: none; display: grid; place-items: center; cursor: pointer; z-index: 2; }
   .org[hidden] { display: none; } .org svg { width: 22px; height: 22px; }
   .kicker { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--rose); font-weight: 700; margin: 18px 0 8px; }
@@ -100,10 +103,11 @@
   <!-- INIZIO -->
   <section class="screen" id="s-start">
     <div class="hero">
-      <svg class="laurel" viewBox="0 0 200 150" fill="currentColor" aria-hidden="true">
-        <g id="branch"><path d="M92 138c-34-6-62-34-66-72" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/> <ellipse cx="22" cy="52" rx="8" ry="18" transform="rotate(-8 22 52)"/> <ellipse cx="18" cy="84" rx="8" ry="18" transform="rotate(-48 18 84)"/> <ellipse cx="42" cy="68" rx="7" ry="16" transform="rotate(38 42 68)"/> <ellipse cx="32" cy="110" rx="8" ry="18" transform="rotate(-66 32 110)"/> <ellipse cx="58" cy="96" rx="7" ry="16" transform="rotate(24 58 96)"/> <ellipse cx="58" cy="130" rx="8" ry="17" transform="rotate(-82 58 130)"/> <ellipse cx="80" cy="116" rx="7" ry="15" transform="rotate(8 80 116)"/> <ellipse cx="30" cy="26" rx="7" ry="15" transform="rotate(20 30 26)"/></g>
-        <use href="#branch" transform="translate(200 0) scale(-1 1)"/>
-      </svg>
+      <div class="crest">
+        <svg viewBox="0 0 100 150" fill="currentColor" aria-hidden="true"><path d="M92 138c-34-6-62-34-66-72" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/> <ellipse cx="22" cy="52" rx="8" ry="18" transform="rotate(-8 22 52)"/> <ellipse cx="18" cy="84" rx="8" ry="18" transform="rotate(-48 18 84)"/> <ellipse cx="42" cy="68" rx="7" ry="16" transform="rotate(38 42 68)"/> <ellipse cx="32" cy="110" rx="8" ry="18" transform="rotate(-66 32 110)"/> <ellipse cx="58" cy="96" rx="7" ry="16" transform="rotate(24 58 96)"/> <ellipse cx="58" cy="130" rx="8" ry="17" transform="rotate(-82 58 130)"/> <ellipse cx="80" cy="116" rx="7" ry="15" transform="rotate(8 80 116)"/> <ellipse cx="30" cy="26" rx="7" ry="15" transform="rotate(20 30 26)"/></svg>
+        <img src="logo.webp" width="600" height="600" alt="xoxo, gossip girl">
+        <svg class="r" viewBox="0 0 100 150" fill="currentColor" aria-hidden="true"><path d="M92 138c-34-6-62-34-66-72" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/> <ellipse cx="22" cy="52" rx="8" ry="18" transform="rotate(-8 22 52)"/> <ellipse cx="18" cy="84" rx="8" ry="18" transform="rotate(-48 18 84)"/> <ellipse cx="42" cy="68" rx="7" ry="16" transform="rotate(38 42 68)"/> <ellipse cx="32" cy="110" rx="8" ry="18" transform="rotate(-66 32 110)"/> <ellipse cx="58" cy="96" rx="7" ry="16" transform="rotate(24 58 96)"/> <ellipse cx="58" cy="130" rx="8" ry="17" transform="rotate(-82 58 130)"/> <ellipse cx="80" cy="116" rx="7" ry="15" transform="rotate(8 80 116)"/> <ellipse cx="30" cy="26" rx="7" ry="15" transform="rotate(20 30 26)"/></svg>
+      </div>
       <p class="kicker">Laurea di Dalyla</p>
       <h1>Quanto conosci <em>Queen&nbsp;D?</em></h1>
       <p class="lead">Rispondi alle domande e scopri chi la conosce meglio. Non farti aiutare e non aiutare nessuno: alla fine c’è la classifica! Vale una sola partita.</p>
