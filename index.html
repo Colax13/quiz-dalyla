@@ -49,6 +49,9 @@
   .btn.ghost { background: transparent; color: var(--red); border: 1.5px solid var(--red); }
   .link { font: inherit; font-size: 14px; color: var(--muted); background: none; border: 0; padding: 12px; margin: 18px auto 0; display: block; text-decoration: underline; cursor: pointer; }
   .row { display: flex; gap: 10px; } .row .btn { margin-top: 0; } .row .btn.ghost { flex: 0 0 34%; }
+  dialog { border: 0; border-radius: 18px; padding: 24px 20px 20px; width: min(88vw, 400px); background: var(--card); color: var(--ink); }
+  dialog::backdrop { background: rgba(42,29,26,.55); }
+  dialog h2 { font-size: 23px; margin-bottom: 10px; } dialog p { margin: 0 0 20px; line-height: 1.5; color: var(--muted); }
   .hint { font-size: 13px; color: var(--muted); margin-top: 14px; text-align: center; }
   .err { color: var(--ko); font-size: 14px; min-height: 20px; margin-top: 10px; text-align: center; }
 
@@ -185,6 +188,12 @@
     <button class="btn ghost" id="a-exit" type="button">Torna al quiz</button>
   </section>
 </main>
+
+<dialog id="d-reset" aria-labelledby="d-title">
+  <h2 id="d-title">Azzerare la classifica?</h2>
+  <p id="d-text"></p>
+  <div class="row"><button class="btn ghost" id="d-no" type="button">Annulla</button><button class="btn" id="d-yes" type="button">Sì, azzera</button></div>
+</dialog>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -333,7 +342,7 @@ async function refreshEnd() {
 $('b-refresh').addEventListener('click', refreshEnd);
 
 /* ---------- organizzatrici ---------- */
-let pub = false, resetArmed = false;
+let pub = false;
 async function refreshAdmin() {
   try {
     const b = await api('?a=board&key=' + encodeURIComponent(adminKey));
@@ -342,6 +351,7 @@ async function refreshAdmin() {
     $('a-info').textContent = pub ? 'Tutti vedono punteggio, risposte giuste e classifica.' : 'La vedete solo voi da questa pagina. Gli ospiti vedono “risposte inviate”.';
     $('a-toggle').textContent = pub ? 'Nascondi di nuovo' : 'Svela la classifica a tutti';
     $('a-toggle').disabled = false;
+    players = b.board.length;
     $('a-count').textContent = 'Classifica · giocatori: ' + b.board.length;
     $('e-admin').textContent = b.stored ? '' : 'Attenzione: database non collegato, i risultati non restano salvati.';
     drawBoard($('a-board'), b.board, b.total, false);
@@ -372,10 +382,14 @@ $('a-toggle').addEventListener('click', async () => {
   refreshAdmin();
 });
 $('a-refresh').addEventListener('click', refreshAdmin);
-$('a-reset').addEventListener('click', async () => {
-  const b = $('a-reset');
-  if (!resetArmed) { resetArmed = true; b.textContent = 'Sicura? Tocca di nuovo per cancellare tutto'; setTimeout(() => { resetArmed = false; b.textContent = 'Azzera la classifica'; }, 5000); return; }
-  resetArmed = false; b.textContent = 'Azzera la classifica';
+let players = 0;
+$('a-reset').addEventListener('click', () => {
+  $('d-text').textContent = 'Verranno cancellati i risultati di tutti i giocatori (' + players + '). Non si può annullare.';
+  $('d-reset').showModal();
+});
+$('d-no').addEventListener('click', () => $('d-reset').close());
+$('d-yes').addEventListener('click', async () => {
+  $('d-reset').close();
   try { await api('?key=' + encodeURIComponent(adminKey), { method: 'DELETE' }); } catch (err) { $('e-admin').textContent = err.message; }
   refreshAdmin();
 });
