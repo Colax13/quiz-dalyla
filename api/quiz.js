@@ -49,7 +49,7 @@ module.exports = async (req, res) => {
       });
     }
     if (req.method === 'GET' && req.query.a === 'board') {
-      return res.status(200).json({ total: scored, board: board(await allScores()) });
+      return res.status(200).json({ total: scored, stored: !!URL_, board: board(await allScores()) });
     }
     if (req.method === 'POST') {
       const b = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
