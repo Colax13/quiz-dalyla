@@ -207,12 +207,36 @@ let quiz = null, cur = 0, timer = null;
 const AK = 'quiz-dalyla-admin';
 let adminKey = new URLSearchParams(location.search).get('admin') || '';
 
+// Il tasto/gesto "indietro" del telefono si muove dentro il quiz invece di uscire dalla pagina:
+// finché non si è sulla schermata di partenza teniamo una voce "di guardia" nella cronologia.
+let screen = '', guard = false, ignorePop = false;
+const isRoot = () => screen === 's-start' || (screen === 's-end' && st.done);
+function syncHistory() {
+  try {
+    if (!isRoot() && !guard) { history.pushState({ quiz: 1 }, ''); guard = true; }
+    else if (isRoot() && guard) { guard = false; ignorePop = true; history.back(); }
+  } catch {}
+}
+function goBack() {
+  if (screen === 's-quiz') {
+    if (cur > 0) { cur--; renderQ(); window.scrollTo(0, 0); }
+    else { $('name').value = st.name || ''; show('s-start'); }   // dalla prima domanda si torna all'inizio
+  } else if (screen === 's-login' || screen === 's-admin') home();
+  else if (screen === 's-end' && !st.done) show('s-start');
+}
+addEventListener('popstate', () => {
+  if (ignorePop) { ignorePop = false; return; }
+  if ($('d-reset').open) $('d-reset').close();
+  guard = false; goBack(); syncHistory();
+});
 function show(id) {
+  screen = id;
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id));
   window.scrollTo(0, 0);
   clearInterval(timer);
   if (id === 's-end') timer = setInterval(refreshEnd, 15000);
   if (id === 's-admin') timer = setInterval(refreshAdmin, 10000);
+  syncHistory();
 }
 async function api(path, opts) {
   const r = await fetch('/api/quiz' + path, opts);
@@ -241,10 +265,7 @@ $('f-start').addEventListener('submit', async (e) => {
 });
 $('go-board').addEventListener('click', () => { renderEnd(); refreshEnd(); });
 $('b-home').addEventListener('click', () => show('s-start'));
-$('q-back').addEventListener('click', () => {
-  if (cur > 0) { cur--; renderQ(); window.scrollTo(0, 0); }
-  else { $('name').value = st.name || ''; show('s-start'); }   // dalla prima domanda si torna all'inizio
-});
+$('q-back').addEventListener('click', goBack);
 
 /* ---------- domande ---------- */
 function renderQ() {
