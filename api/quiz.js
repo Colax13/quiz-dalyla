@@ -48,6 +48,13 @@ const total = data.questions.filter((q) => Number.isInteger(q.correct)).length;
 const correct = data.questions.map((q) => q.correct);
 const isAdmin = (key) => !!process.env.ADMIN_KEY && key === process.env.ADMIN_KEY;
 
+// Il giocatore vede subito punteggio e giuste/sbagliate; le risposte giuste solo a classifica svelata.
+async function result(s) {
+  const out = { score: s.score, time: s.time, total, marks: s.marks || null };
+  if (await isPublic()) out.correct = correct;
+  return out;
+}
+
 function board(scores) {
   return scores
     .sort((a, b) => b.score - a.score || a.time - b.time || a.at - b.at)
@@ -71,10 +78,9 @@ module.exports = async (req, res) => {
       return res.status(200).json({ total, public: pub, stored: !!URL_, board: board(await allScores()) });
     }
     if (req.method === 'GET' && a === 'me') {
-      if (!(await isPublic())) return res.status(200).json({ hidden: true });
       const s = await getScore(String(req.query.id || ''));
       if (!s) return res.status(404).json({ error: 'Non trovato' });
-      return res.status(200).json({ score: s.score, time: s.time, total, correct });
+      return res.status(200).json(await result(s));
     }
     if (req.method === 'POST' && a === 'public') {
       if (!admin) return res.status(403).json({ error: 'Parola chiave sbagliata' });
@@ -86,12 +92,12 @@ module.exports = async (req, res) => {
       const id = String(b.id || '').slice(0, 64);
       const answers = Array.isArray(b.answers) ? b.answers : [];
       if (!name || !/^[\w-]{8,64}$/.test(id)) return res.status(400).json({ error: 'Dati mancanti' });
-      let score = 0;
-      correct.forEach((c, i) => { if (Number.isInteger(c) && answers[i] === c) score++; });
+      // marks: per ogni domanda "1" giusta, "0" sbagliata, "-" non valutata
+      const marks = correct.map((c, i) => (Number.isInteger(c) ? (answers[i] === c ? '1' : '0') : '-')).join('');
+      const score = marks.split('1').length - 1;
       const time = Math.max(0, Math.min(36000, Math.round(Number(b.time) || 0)));
-      const s = await saveScore(id, { name, score, time, at: Date.now() });
-      if (!(await isPublic())) return res.status(200).json({ hidden: true });
-      return res.status(200).json({ score: s.score, time: s.time, total, correct });
+      const s = await saveScore(id, { name, score, time, marks, at: Date.now() });
+      return res.status(200).json(await result(s));
     }
     if (req.method === 'DELETE') { // azzera la classifica
       if (!admin) return res.status(403).json({ error: 'Parola chiave sbagliata' });

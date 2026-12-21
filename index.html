@@ -151,15 +151,11 @@
 
   <!-- FINE: attesa, risultato, classifica -->
   <section class="screen" id="s-end">
-    <div class="score" id="wait-box">
-      <p class="kicker" id="w-kicker"></p>
-      <h2 style="margin:6px 0 10px">Risposte inviate!</h2>
-      <p style="color:var(--muted); line-height:1.5">Punteggio e classifica sono ancora segreti: verranno svelati durante la festa. Tieni aperta questa pagina, si aggiorna da sola.</p>
-    </div>
     <div class="score" id="score-box">
       <p class="kicker" id="r-kicker"></p>
       <div class="num"><span id="r-score"></span><small id="r-total"></small></div>
       <p class="display" id="r-msg"></p>
+      <p id="r-secret" style="color:var(--muted); font-size:15px; line-height:1.5; margin-top:12px">La classifica è ancora segreta: verrà svelata durante la festa, insieme alle risposte giuste.</p>
     </div>
     <div class="sec"><span>Classifica</span><button id="b-refresh" type="button">Aggiorna</button></div>
     <ol class="board" id="board"></ol>
@@ -290,7 +286,7 @@ $('q-next').addEventListener('click', async () => {
   try {
     const res = await post('', { id: st.id, name: st.name, answers: st.answers, time: Math.round((Date.now() - st.startedAt) / 1000) });
     st.done = true; st.questions = quiz.questions;
-    if (!res.hidden) st.result = res;
+    st.result = res;
     store.set(st); renderEnd(); refreshEnd();
   } catch (err) {
     $('e-quiz').textContent = 'Invio non riuscito. Controlla la connessione e riprova.';
@@ -301,28 +297,28 @@ $('q-next').addEventListener('click', async () => {
 /* ---------- fine ---------- */
 function renderEnd() {
   const r = st.result;
-  $('wait-box').style.display = st.done && !r ? '' : 'none';
   $('score-box').style.display = r ? '' : 'none';
   $('review-wrap').style.display = r ? '' : 'none';
   $('b-home').style.display = st.done ? 'none' : '';
-  $('w-kicker').textContent = st.name || '';
   if (r) {
     const pct = r.total ? r.score / r.total : 0;
     $('r-kicker').textContent = st.name;
     $('r-score').textContent = r.score;
     $('r-total').textContent = '/' + r.total;
+    $('r-secret').style.display = r.correct ? 'none' : '';
     $('r-msg').textContent = pct === 1 ? 'Punteggio pieno: la conosci a memoria!' : pct >= .75 ? 'Bravissimo/a, la conosci davvero bene!'
       : pct >= .5 ? 'Niente male, ma si può fare di meglio.' : 'Mmh… siete sicuri di essere amici?';
     const rv = $('review'); rv.textContent = '';
     (st.order || []).forEach((qi, n) => {
       const q = (st.questions || [])[qi]; if (!q) return;
-      const c = r.correct[qi], a = st.answers[qi];
+      const a = st.answers[qi], c = r.correct ? r.correct[qi] : null;
+      const mk = r.correct ? (c == null ? '-' : a === c ? '1' : '0') : (r.marks || '')[qi] || '-';
       const d = document.createElement('div'); d.className = 'rv';
       const t = document.createElement('div'); t.className = 'q'; t.textContent = (n + 1) + '. ' + q.q;
       const m = document.createElement('div');
-      if (c == null) m.textContent = 'Hai risposto: ' + q.options[a];
-      else if (a === c) { m.className = 'ok'; m.textContent = '✓ ' + q.options[a]; }
-      else { m.className = 'ko'; m.textContent = '✗ ' + q.options[a] + ' — giusta: ' + q.options[c]; }
+      if (mk === '-') m.textContent = 'Hai risposto: ' + q.options[a];
+      else if (mk === '1') { m.className = 'ok'; m.textContent = '✓ ' + q.options[a]; }
+      else { m.className = 'ko'; m.textContent = '✗ ' + q.options[a] + (c != null ? ' — giusta: ' + q.options[c] : ''); }
       d.append(t, m); rv.append(d);
     });
   }
@@ -348,11 +344,12 @@ function drawBoard(ol, board, total, mark) {
 async function refreshEnd() {
   try {
     const b = await api('?a=board');
-    if (b.hidden) return note($('board'), '🤫 La classifica è ancora segreta.');
-    if (st.done && !st.result) {               // appena svelata: recupera il proprio punteggio
+    // recupera il proprio risultato se manca, o le risposte giuste appena la classifica è svelata
+    if (st.done && (!st.result || (!b.hidden && !st.result.correct))) {
       const me = await api('?a=me&id=' + encodeURIComponent(st.id));
       if (!me.hidden) { st.result = me; store.set(st); renderEnd(); }
     }
+    if (b.hidden) return note($('board'), '🤫 La classifica è ancora segreta.');
     drawBoard($('board'), b.board, b.total, true);
   } catch {}
 }
