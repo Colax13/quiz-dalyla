@@ -25,6 +25,7 @@
     { "q": "Festività che più adora:", "options": ["Capodanno", "Ferragosto", "Pasqua", "Natale"], "correct": 3 },
     { "q": "Se avesse a disposizione 2000€, cosa si comprerebbe?", "options": ["Volo per le Maldive", "Una borsa di lusso", "Li metterebbe da parte senza spenderli", "Li userebbe tutti per uno shopping sfrenato"], "correct": 1 },
     { "q": "Per i più attenti… a Ibiza questa estate cosa stava per perdere?", "options": ["L'aereo", "Il telefono", "Il portafoglio", "La vista"], "correct": 3 },
-    { "q": "Il suo gusto preferito della Puff?", "options": ["Kiwi", "Banana e fragola", "Cocomero", "Pesca"], "correct": 2 }
+    { "q": "Il suo gusto preferito della Puff?", "options": ["Kiwi", "Banana e fragola", "Cocomero", "Pesca"], "correct": 2 },
+    { "q": "Chi ha permesso a Dalyla di incontrare Chuck Bass di Gossip Girl?", "options": ["Suo padre", "Jury", "Ludovico", "Nessuno, purtroppo non l'ha mai incontrato"], "correct": 2 }
   ]
 }
